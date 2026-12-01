@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوصلة العقل | الروبوت التجريبي - ثانوية القديح</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#080c16',
+                        charcoal: '#0f172a',
+                        cardDark: '#131c31',
+                        cyanNeon: '#00e5ff',
+                        goldWarm: '#fbbf24',
+                        goldDeep: '#d97706',
+                    },
+                    boxShadow: {
+                        'cyan-glow': '0 0 20px rgba(0, 229, 255, 0.25)',
+                        'gold-glow': '0 0 25px rgba(251, 191, 36, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080c16;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.08) 0%, transparent 40%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00e5ff; }
+        .glass-panel {
+            background: rgba(19, 28, 49, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .needle-oscillate {
+            transform-origin: 100px 100px;
+            animation: needleSweep 6s ease-in-out infinite;
+        }
+        @keyframes needleSweep {
+            0%, 100% { transform: rotate(-18deg); }
+            50% { transform: rotate(22deg); }
+        }
+        .pulse-gold {
+            animation: pulseGold 2.5s infinite;
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.6); }
+        }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyanNeon selection:text-midnight pb-12 overflow-x-hidden">
+
+    <!-- إشعار منبثق -->
+    <div id="toast" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-charcoal border border-goldWarm text-white px-5 py-3 rounded-2xl shadow-gold-glow flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-goldWarm text-xl shrink-0"></i>
+            <span id="toast-msg" class="font-semibold text-xs sm:text-base">تم تنفيذ العملية بنجاح</span>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header class="border-b border-slate-800/80 bg-midnight/90 backdrop-blur-md sticky top-0 z-40 w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-goldWarm/80 shadow-gold-glow shrink-0 relative group bg-midnight flex items-center justify-center">
+                    <svg viewBox="0 0 200 200" class="w-full h-full transition-transform duration-500 group-hover:scale-105" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شعار بوصلة العقل الرقمية">
+                        <defs>
+                            <linearGradient id="casingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="45%" stop-color="#0f172a"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                            <linearGradient id="goldGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde68a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                            <linearGradient id="cyanTech" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0284c7"/>
+                                <stop offset="100%" stop-color="#00e5ff"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="6" y="6" width="188" height="188" rx="38" fill="url(#casingGrad)" stroke="#475569" stroke-width="3"/>
+                        <rect x="14" y="14" width="172" height="172" rx="31" fill="#080c16" stroke="url(#goldGlow)" stroke-width="1.5" stroke-opacity="0.7"/>
+                        <circle cx="100" cy="100" r="66" fill="none" stroke="url(#goldGlow)" stroke-width="2.2"/>
+                        <circle cx="100" cy="100" r="57" fill="none" stroke="url(#cyanTech)" stroke-width="1.5" stroke-dasharray="6 4"/>
+                        <circle cx="100" cy="100" r="46" fill="#0b1120" stroke="#334155" stroke-width="1"/>
+                        <text x="100" y="28" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="13" font-weight="900">N</text>
+                        <text x="100" y="182" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="13" font-weight="900">S</text>
+                        <text x="177" y="105" text-anchor="middle" fill="#00e5ff" font-family="sans-serif" font-size="13" font-weight="900">E</text>
+                        <text x="23" y="105" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="13" font-weight="900">W</text>
+                        <g class="needle-oscillate">
+                            <polygon points="100,42 107,100 100,104 93,100" fill="url(#goldGlow)"/>
+                            <polygon points="100,158 107,100 100,96 93,100" fill="url(#cyanTech)"/>
+                            <circle cx="100" cy="100" r="7" fill="#0f172a" stroke="#fde68a" stroke-width="2.2"/>
+                            <circle cx="100" cy="100" r="2.5" fill="#00e5ff"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyanNeon/10 text-cyanNeon border border-cyanNeon/30">
+                            ثانوية القديح • المسارات الليلية
+                        </span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            محرك ذكي فوري يعمل دون انقطاع
+                        </span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-black text-white mt-1 leading-snug break-words">
+                        <span>بوصلة العقل</span>
+                        <span class="text-goldWarm font-bold text-xs sm:text-base block sm:inline sm:mr-1.5">| توجيه الذكاء الاصطناعي بالمنطق البشري</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-300 mt-1 flex items-start sm:items-center gap-1.5 leading-normal">
+                        <i class="fa-solid fa-copyright text-goldWarm mt-0.5 sm:mt-0 shrink-0"></i>
+                        <span>إعداد وتصميم: <strong class="text-goldWarm">سعود بن محمد المرزوق</strong> - طالب الصف الثاني ثانوي</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+                <button type="button" onclick="openIpModal()" class="flex-1 sm:flex-none justify-center px-3 py-2 rounded-xl bg-goldWarm/10 hover:bg-goldWarm/20 text-goldWarm border border-goldWarm/30 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>الملكية الفكرية</span>
+                </button>
+                <button type="button" onclick="openExamplesModal()" class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyanNeon border border-cyanNeon/30 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>أمثلة المعرض</span>
+                </button>
+                <button type="button" onclick="resetAll()" title="إعادة ضبط التجربة" class="p-2 rounded-xl bg-slate-800 hover:bg-red-950/60 text-slate-400 hover:text-red-400 border border-slate-700 transition shrink-0">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-6 sm:mt-8 space-y-6 sm:space-y-8">
+
+        <!-- مبدّل الأوضاع: المقارنة الكلاسيكية vs تقمّص دور المعلم -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button type="button" id="modeBtnCompare" onclick="switchMode('compare')" class="glass-panel rounded-2xl p-5 text-right border-2 border-cyanNeon transition flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-white text-base sm:text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-cyanNeon"></i>
+                        <span>١. مقارنة المخرج الآلي والتوجيه البشري</span>
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyanNeon/15 text-cyanNeon border border-cyanNeon/30">مقارنة مزدوجة</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    قارن بين المخرج الآلي الخام وبين النتيجة بعد توجيهها بالمنطق البشري والحدس الواقعي لطلاب المسارات الليلية.
+                </p>
+            </button>
+
+            <button type="button" id="modeBtnTeacher" onclick="switchMode('teacher')" class="glass-panel rounded-2xl p-5 text-right border border-slate-700 hover:border-goldWarm/60 transition flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-white text-base sm:text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-chalkboard-user text-goldWarm"></i>
+                        <span>٢. تقمّص دور المعلم (الروبوت طالب)</span>
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-goldWarm/20 text-goldWarm border border-goldWarm/40">وضع جديد</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    يطرح «الروبوت الطالب» محاولة متسرعة أو تعريفاً معقداً بلا مثال واقعي، وأنت كـ «أستاذ» توجّهه ليتعلم ويصحّح إجابته.
+                </p>
+            </button>
+        </section>
+
+        <!-- لوحة اختيار السنة والمادة -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 border-t-2 border-t-cyanNeon/50 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-cyanNeon/20 text-cyanNeon flex items-center justify-center text-sm font-black">1</span>
+                    <span>تحديد المسار الدراسي والموضوع</span>
+                </h2>
+                <span class="text-xs text-slate-400 hidden sm:inline">حرية اختيار كاملة لجميع المواد</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label for="gradeSelect" class="block text-sm font-bold text-slate-300 mb-2">
+                        <i class="fa-solid fa-graduation-cap text-cyanNeon ml-1.5"></i>
+                        السنة الدراسية (المرحلة الثانوية)
+                    </label>
+                    <select id="gradeSelect" onchange="onGradeOrSubjectChange()" class="w-full bg-midnight border border-slate-700 focus:border-cyanNeon rounded-2xl px-4 py-3.5 text-white font-semibold outline-none transition">
+                        <option value="الأول الثانوي (السنة المشتركة)">الأول الثانوي (السنة المشتركة)</option>
+                        <option value="الثاني الثانوي (المسار العام / التخصصي)" selected>الثاني الثانوي (المسار العام / التخصصي)</option>
+                        <option value="الثالث الثانوي (سنة التخرج)">الثالث الثانوي (سنة التخرج)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="subjectSelect" class="block text-sm font-bold text-slate-300 mb-2">
+                        <i class="fa-solid fa-book-open text-goldWarm ml-1.5"></i>
+                        المادة الدراسية (أو اختر مادة مخصصة)
+                    </label>
+                    <select id="subjectSelect" onchange="handleSubjectChange()" class="w-full bg-midnight border border-slate-700 focus:border-goldWarm rounded-2xl px-4 py-3.5 text-white font-semibold outline-none transition">
+                        <option value="اللغة العربية (الكفايات اللغوية)">اللغة العربية (الكفايات اللغوية)</option>
+                        <option value="الدراسات الاجتماعية والتاريخ">الدراسات الاجتماعية والتاريخ</option>
+                        <option value="التقنية الرقمية">التقنية الرقمية</option>
+                        <option value="الفيزياء">الفيزياء</option>
+                        <option value="الكيمياء">الكيمياء</option>
+                        <option value="الأحياء وعلم البيئة">الأحياء وعلم البيئة</option>
+                        <option value="الرياضيات">الرياضيات</option>
+                        <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                        <option value="المهارات الحياتية والإدارية">المهارات الحياتية والإدارية</option>
+                        <option value="custom">✍️ كتابة اسم مادة مخصصة...</option>
+                    </select>
+                    <input type="text" id="customSubjectInput" oninput="onGradeOrSubjectChange()" placeholder="اكتب اسم المادة الدراسية هنا..." class="hidden mt-3 w-full bg-midnight border border-goldWarm/60 rounded-2xl px-4 py-3 text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-goldWarm/30">
+                </div>
+            </div>
+
+            <!-- قسم الوضع الأول: المقارنة الكلاسيكية -->
+            <div id="compareInputsBox">
+                <div class="mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label for="topicInput" class="block text-sm font-bold text-slate-300">
+                            <i class="fa-solid fa-pen-to-square text-cyanNeon ml-1.5"></i>
+                            عنوان الدرس، المشكلة، أو السؤال المراد طرحه على الذكاء الاصطناعي
+                        </label>
+                        <button type="button" onclick="fillSampleForCurrentSelection()" class="text-xs text-cyanNeon hover:underline flex items-center gap-1 font-semibold">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>تعبئة سؤال مقترح لهذه المادة</span>
+                        </button>
+                    </div>
+                    <textarea id="topicInput" rows="3" placeholder="مثال: اشرح لي درس التوازن البيئي، أو ساعدني في كتابة خطة لتنظيم وقت المذاكرة مع عملي الصباحي..." class="w-full bg-midnight border border-slate-700 focus:border-cyanNeon rounded-2xl p-4 text-white placeholder-slate-500 outline-none transition leading-relaxed"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" id="btnGenerateRaw" onclick="generateRawAI()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-l from-cyanNeon to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-midnight font-black text-base shadow-cyan-glow transition transform active:scale-95 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-robot text-xl"></i>
+                        <span>توليد المخرج الآلي الخام (المرحلة الأولى)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- قسم الوضع الثاني: تقمّص دور المعلم (الروبوت طالب) -->
+            <div id="teacherInputsBox" class="hidden space-y-5">
+                <div class="p-4 sm:p-5 rounded-2xl bg-goldWarm/10 border border-goldWarm/35">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-black text-goldWarm text-sm sm:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-user-graduate"></i>
+                            <span>أنت «الأستاذ الموجّه» — والروبوت «طالب يختبر فهمه»</span>
+                        </span>
+                        <button type="button" onclick="nextStudentScenario()" class="px-3 py-1.5 rounded-xl bg-midnight hover:bg-slate-800 text-cyanNeon border border-cyanNeon/30 text-xs font-bold transition">
+                            <i class="fa-solid fa-shuffle ml-1"></i>
+                            <span>موقف آخر للطالب</span>
+                        </button>
+                    </div>
+                    <p id="studentBotMeta" class="text-xs text-cyanNeon font-bold mb-2"></p>
+                    <p id="studentBotPrompt" class="text-sm sm:text-base text-white leading-relaxed bg-midnight/80 p-4 rounded-xl border border-slate-800"></p>
+                    <div id="studentBotFlawNote" class="mt-2.5 text-xs text-amber-300 font-semibold"></div>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label for="teacherReplyInput" class="block text-sm font-bold text-slate-300">
+                            <i class="fa-solid fa-chalkboard-user text-goldWarm ml-1.5"></i>
+                            اكتب ملاحظتك أو سؤالك التوجيهي أو شرحك المبسط لـ «الروبوت الطالب»
+                        </label>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="addTeacherChip('question')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-cyanNeon border border-cyanNeon/25 hover:border-cyanNeon">+ سؤال موجه</button>
+                            <button type="button" onclick="addTeacherChip('example')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-goldWarm border border-goldWarm/25 hover:border-goldWarm">+ مثال واقعي</button>
+                        </div>
+                    </div>
+                    <textarea id="teacherReplyInput" rows="3" placeholder="اكتب كيف ستوجّه الروبوت الطالب ليصحح خطأه أو يبسّط الفكرة ويربطها بالواقع..." class="w-full bg-midnight border border-slate-700 focus:border-goldWarm rounded-2xl p-4 text-white placeholder-slate-500 outline-none transition leading-relaxed"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="submitTeacherGuidance()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-l from-goldWarm to-amber-500 hover:from-amber-300 hover:to-amber-400 text-midnight font-black text-base pulse-gold transition transform active:scale-95 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-compass text-xl"></i>
+                        <span>إرسال التوجيه ومشاهدة تعديل «الروبوت الطالب»</span>
+                    </button>
+                </div>
+
+                <div id="studentBotResponseCard" class="hidden p-5 rounded-2xl bg-midnight/90 border border-emerald-500/35 space-y-3">
+                    <div class="font-bold text-emerald-300 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>تفاعل «الروبوت الطالب» وتعديله لإجابته بعد إرشادك:</span>
+                    </div>
+                    <p id="studentBotReflection" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                    <div id="studentBotRevisedText" class="p-4 rounded-xl bg-goldWarm/10 border border-goldWarm/30 text-white text-sm sm:text-base leading-relaxed whitespace-pre-line"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- منطقة المقارنة المزدوجة (الوضع الأول) -->
+        <section id="workspaceSection" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-cyanNeon/30 flex flex-col justify-between relative">
+                <div>
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-cyanNeon/10 border border-cyanNeon/30 flex items-center justify-center text-cyanNeon">
+                                <i class="fa-solid fa-microchip text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base sm:text-lg">المخرج الآلي الخام (بدون توجيه)</h3>
+                                <p class="text-xs text-slate-400">صياغة نظرية سريعة تفتقر للسياق الواقعي</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-cyanNeon border border-cyanNeon/20">قبل البوصلة</span>
+                    </div>
+
+                    <div id="rawOutputContainer" class="min-h-[240px] bg-midnight/70 rounded-2xl p-5 border border-slate-800/90 text-slate-300 text-sm sm:text-base leading-relaxed whitespace-pre-line relative">
+                        <div id="rawPlaceholder" class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-500">
+                            <i class="fa-solid fa-robot text-4xl mb-3 opacity-40"></i>
+                            <p>اضغط على زر <span class="text-cyanNeon font-semibold">"توليد المخرج الآلي الخام"</span> بالأعلى لمشاهدة كيف يبدو المخرج الآلي التقليدي قبل التوجيه.</p>
+                        </div>
+                        <div id="rawLoader" class="hidden h-full flex flex-col items-center justify-center text-center py-12">
+                            <div class="w-10 h-10 border-4 border-cyanNeon/30 border-t-cyanNeon rounded-full animate-spin mb-3"></div>
+                            <p class="text-cyanNeon font-semibold text-sm animate-pulse">جاري توليد الإجابة الآلية الخام...</p>
+                        </div>
+                        <div id="rawTextContent" class="hidden"></div>
+                    </div>
+                </div>
+
+                <div id="critiqueBox" class="hidden mt-5 p-4 rounded-2xl bg-amber-950/30 border border-amber-500/30 flex items-start gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1"></i>
+                    <div class="text-xs sm:text-sm text-amber-200/90 leading-relaxed">
+                        <strong class="text-amber-300 block mb-0.5">وقفة المحقق البشري:</strong>
+                        لاحظ عمومية الطرح أو بعده عن واقع المسارات الليلية. وجّه الروبوت الآن في اللوحة المقابلة!
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-goldWarm/40 flex flex-col justify-between relative shadow-gold-glow/10">
+                <div>
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-goldWarm/15 border border-goldWarm/40 flex items-center justify-center text-goldWarm">
+                                <i class="fa-solid fa-compass text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base sm:text-lg">التوجيه بالمنطق والحدس البشري</h3>
+                                <p class="text-xs text-goldWarm/80">أضف لمستك الواقعية وخبرتك لقيادة الآلة</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-goldWarm/15 text-goldWarm border border-goldWarm/30">بعد البوصلة</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-400 mb-2.5">
+                            اختر محددات البوصلة البشرية:
+                        </label>
+                        <div class="flex flex-wrap gap-2" id="humanFilters">
+                            <button type="button" data-filter="تبسيط ذكي ومركز يناسب وقت وظروف طلاب المسارات الليلية" onclick="toggleFilter(this)" class="filter-chip active px-3 py-2 rounded-xl text-xs font-bold border transition bg-goldWarm/20 border-goldWarm text-goldWarm flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>تبسيط للمسارات الليلية</span>
+                            </button>
+                            <button type="button" data-filter="ربط المعلومات بالواقع المحلي في المملكة والخبرة العملية الحياتية" onclick="toggleFilter(this)" class="filter-chip active px-3 py-2 rounded-xl text-xs font-bold border transition bg-goldWarm/20 border-goldWarm text-goldWarm flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>مراعاة الواقع المحلي والعملي</span>
+                            </button>
+                            <button type="button" data-filter="التحقق المنطقي والأخلاقي وإزالة الحشو والهلوسة الرقمية" onclick="toggleFilter(this)" class="filter-chip px-3 py-2 rounded-xl text-xs font-bold border transition bg-midnight border-slate-700 text-slate-400 hover:border-slate-500 flex items-center gap-1.5">
+                                <i class="fa-regular fa-circle"></i>
+                                <span>التدقيق المنطقي والأخلاقي</span>
+                            </button>
+                            <button type="button" data-filter="تقديم خطوات عملية قابلة للتطبيق الفوري مع أمثلة ملموسة" onclick="toggleFilter(this)" class="filter-chip px-3 py-2 rounded-xl text-xs font-bold border transition bg-midnight border-slate-700 text-slate-400 hover:border-slate-500 flex items-center gap-1.5">
+                                <i class="fa-regular fa-circle"></i>
+                                <span>خطوات عملية ملموسة</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="humanGuidanceInput" class="block text-xs font-bold text-slate-300 mb-1.5">
+                            لمستك البشرية الإضافية (اختياري):
+                        </label>
+                        <input type="text" id="humanGuidanceInput" placeholder="مثال: أنا موظف صباحاً وأدرس ليلاً، اجعل الأمثلة مرتبطة بالحياة العملية..." class="w-full bg-midnight border border-slate-700 focus:border-goldWarm rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                    </div>
+
+                    <button type="button" id="btnGenerateGuided" onclick="generateGuidedAI()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-goldWarm to-amber-500 hover:from-amber-300 hover:to-amber-400 text-midnight font-black text-sm sm:text-base transition transform active:scale-95 flex items-center justify-center gap-2.5 mb-5 pulse-gold">
+                        <i class="fa-solid fa-compass text-lg"></i>
+                        <span>تفعيل بوصلة العقل وإعادة التوجيه البشري</span>
+                    </button>
+
+                    <div id="guidedOutputContainer" class="min-h-[180px] bg-midnight/90 rounded-2xl p-5 border border-goldWarm/30 text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                        <div id="guidedPlaceholder" class="flex flex-col items-center justify-center text-center py-8 text-slate-500">
+                            <i class="fa-solid fa-sparkles text-3xl mb-2 text-goldWarm/40"></i>
+                            <p class="text-xs sm:text-sm">ستظهر هنا النتيجة النهائية بعد دمج <span class="text-goldWarm font-semibold">المنطق البشري والحدس الطبيعي</span>.</p>
+                        </div>
+                        <div id="guidedLoader" class="hidden flex flex-col items-center justify-center text-center py-8">
+                            <div class="w-10 h-10 border-4 border-goldWarm/30 border-t-goldWarm rounded-full animate-spin mb-3"></div>
+                            <p class="text-goldWarm font-semibold text-sm animate-pulse">جاري تطبيق التوجيه البشري...</p>
+                        </div>
+                        <div id="guidedTextContent" class="hidden"></div>
+                    </div>
+                </div>
+
+                <div id="exportBar" class="hidden mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-award text-goldWarm"></i>
+                        جاهز للعرض في معرض المدرسة
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copyComparisonReport()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600 transition flex items-center gap-2">
+                            <i class="fa-regular fa-copy text-goldWarm"></i>
+                            <span>نسخ المقارنة الكاملة</span>
+                        </button>
+                        <button type="button" onclick="downloadReportTxt()" class="px-4 py-2 rounded-xl bg-goldWarm/20 hover:bg-goldWarm/30 text-goldWarm text-xs font-bold border border-goldWarm/40 transition flex items-center gap-2">
+                            <i class="fa-solid fa-download"></i>
+                            <span>تصدير كملف نصي</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="summaryInsightBanner" class="hidden glass-panel rounded-3xl p-6 border border-emerald-500/30 bg-emerald-950/10">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-emerald-300 text-base">اكتملت المقارنة بنجاح!</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            يمكنك الآن استعراض الفارق بين الجمود الآلي ومرونة التوجيه البشري لزوار معرض <strong class="text-white">ثانوية القديح (المسارات الليلية)</strong>.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="copyComparisonReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-midnight font-bold text-sm transition shrink-0">
+                    نسخ بطاقة العرض
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-800/80 text-center space-y-2">
+        <p class="text-xs sm:text-sm text-slate-300 font-semibold">
+            جميع الحقوق الفكرية محفوظة &copy; 2026 | إعداد وتصميم: <span class="text-goldWarm font-bold">سعود بن محمد المرزوق - طالب الصف الثاني ثانوي</span> | ثانوية القديح (المسارات الليلية)
+        </p>
+        <p class="text-xs text-slate-500">
+            مشروع "بوصلة العقل: توجيه الذكاء الاصطناعي بالمنطق البشري والحدس الطبيعي"
+        </p>
+    </footer>
+
+    <!-- نافذة الملكية الفكرية -->
+    <div id="ipModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardDark border border-goldWarm/40 rounded-3xl max-w-lg w-full overflow-hidden shadow-gold-glow">
+            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-midnight/50">
+                <h3 class="text-base sm:text-lg font-bold text-white">وثيقة الملكية الفكرية للمشروع</h3>
+                <button type="button" onclick="closeIpModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+                <div class="p-4 rounded-2xl bg-midnight border border-slate-800 space-y-2">
+                    <p><span class="text-slate-400">اسم المشروع:</span> <strong class="text-white">بوصلة العقل: توجيه الذكاء الاصطناعي بالمنطق البشري والحدس الطبيعي</strong></p>
+                    <p><span class="text-slate-400">صاحب الفكرة والتصميم:</span> <strong class="text-goldWarm text-base">سعود بن محمد المرزوق</strong></p>
+                    <p><span class="text-slate-400">الصف الدراسي:</span> <strong class="text-cyanNeon">طالب الصف الثاني ثانوي</strong></p>
+                    <p><span class="text-slate-400">الجهة التعليمية:</span> <strong class="text-white">ثانوية القديح (المسارات الليلية)</strong></p>
+                </div>
+                <p class="text-xs text-slate-400">
+                    جميع الحقوق الفكرية محفوظة &copy; 2026.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة أمثلة المعرض -->
+    <div id="examplesModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardDark border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-wand-magic-sparkles text-goldWarm text-xl"></i>
+                    <h3 class="text-lg sm:text-xl font-bold text-white">نماذج تطبيقية جاهزة للعرض المباشر</h3>
+                </div>
+                <button type="button" onclick="closeExamplesModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4" id="examplesList"></div>
+        </div>
+    </div>
+
+    <textarea id="hiddenClipboard" class="sr-only"></textarea>
+
+    <script>
+        const presets = [
+            {
+                grade: "الأول الثانوي (السنة المشتركة)",
+                subject: "التقنية الرقمية",
+                topic: "كيف يمكننا استخدام الذكاء الاصطناعي في كتابة الأبحاث المدرسية دون الوقوع في أخطاء المعلومات المزيفة؟",
+                humanNote: "ركز على ظاهرة الهلوسة الرقمية وأعطني خطوات عملية للطالب للتحقق من المصادر بنفسه."
+            },
+            {
+                grade: "الثاني الثانوي (المسار العام / التخصصي)",
+                subject: "المهارات الحياتية والإدارية",
+                topic: "اقترح لي جدولاً يومياً لتنظيم الوقت بين وظيفتي الصباحية ودراستي في المسارات الليلية.",
+                humanNote: "راعي الجانب الصحي وساعات النوم الكافية وعدم ضغط المذاكرة، فأنا إنسان ولست آلة."
+            },
+            {
+                grade: "الثالث الثانوي (سنة التخرج)",
+                subject: "اللغة العربية (الكفايات اللغوية)",
+                topic: "اكتب خطاب اعتذار رسمي لمدير العمل بسبب التأخر عن الدوام لظروف طارئة.",
+                humanNote: "اجعل اللغة دافئة ومهنية تحفظ الود والاحترام المتبادل، وتجنب الصياغة الآلية الجافة."
+            },
+            {
+                grade: "الثاني الثانوي (المسار العام / التخصصي)",
+                subject: "الفيزياء",
+                topic: "اشرح لي قانون نيوتن الثالث (لكل فعل رد فعل) وكيف أستفيد من فهمه في حياتي اليومية.",
+                humanNote: "اربط الشرح بأمثلة واقعية من قيادة السيارة أو العمل الميداني بلغة مبسطة."
+            }
+        ];
+
+        const subjectQuickTopics = {
+            "اللغة العربية (الكفايات اللغوية)": "صياغة رسالة رسمية لطلب إجازة دراسية لأداء الاختبارات النهائية بأسلوب واضح ومقنع.",
+            "الدراسات الاجتماعية والتاريخ": "تحليل أثر التحول الرقمي على تطوير الخدمات المجتمعية والواقع اليومي.",
+            "التقنية الرقمية": "كيف نتحقق من دقة مخرجات الذكاء الاصطناعي وتجنب الهلوسة الرقمية؟",
+            "الفيزياء": "كيف نفهم انتقال الحرارة والعزل الحراري في حياتنا اليومية والمنزلية؟",
+            "الكيمياء": "أهمية التوازن الحمضي والقاعدي وفهم التفاعلات الكيميائية في حياتنا.",
+            "الأحياء وعلم البيئة": "كيف نحافظ على التوازن البيئي في محيطنا الطبيعي؟",
+            "الرياضيات": "كيف نستخدم النسب المئوية والمنطق العددي في إدارة المصروفات اليومية؟",
+            "اللغة الإنجليزية": "Write a short, clear message to coordinate a meeting time.",
+            "المهارات الحياتية والإدارية": "خطة عملية لتنظيم الوقت بين العمل الصباحي والدراسة في المسارات الليلية.",
+            "custom": "كيف أستفيد من التفكير النقدي والمنطق البشري في تقييم المعلومات اليومية؟"
+        };
+
+        const teacherRoleScenarios = [
+            {
+                type: "محاولة بحساب متسرع",
+                attempt: "أستاذ، إذا كان سعر سلعة 200 ريال وعليها خصم 20% ثم خصم إضافي 10%، فهل هذا يساوي خصماً كلياً قدره 30% أي 60 ريالاً والسعر النهائي 140 ريالاً؟",
+                flaw: "تلميح للأستاذ: هل الخصم الثاني 10% يُحسب من 200 ريال أم من السعر الجديد بعد الخصم الأول (160 ريالاً)؟",
+                lesson: "الخصم الثاني يُحسب من السعر المتبقي بعد الخصم الأول (160 ريالاً)، فيكون الخصم الثاني 16 ريالاً والخصم الإجمالي 56 ريالاً والسعر النهائي 144 ريالاً.",
+                revised: "شكراً لك يا أستاذ! اتضح لي أن جمع النسب المتتالية خطأ؛ لأن الخصم الثاني (10%) يُحسب على 160 ريالاً بعد خصم 40 ريالاً من 200 ريال. إذن الخصم الحقيقي 56 ريالاً والسعر النهائي 144 ريالاً."
+            },
+            {
+                type: "تعريف نظري جاف بلا مثال واقعي",
+                attempt: "أستاذ، كتبت تعريف المفهوم بعبارات نظرية معقدة جداً من الكتاب، لكن عندما طُلب مني توضيحه لزميلي بمثال واقعي لم أستطع تبسيطه!",
+                flaw: "تلميح للأستاذ: وجّه الروبوت الطالب ليصوغ الفكرة بلغة بسيطة ويضيف مثالاً ملموساً من واقع الحياة.",
+                lesson: "المعرفة الحقيقية تظهر في القدرة على تبسيط الفكرة وربطها بمثال واقعي واضح دون حشو أو تعقيد لفظي.",
+                revised: "أحسنت يا أستاذ! الآن فهمت أن الحفظ النظري وحده لا يكفي؛ سأشرح الفكرة بلغة واضحة ومباشرة وأربطها بمثال واقعي يسهل استيعابه فوراً."
+            },
+            {
+                type: "افتراض غير واقعي لجدول الطالب",
+                attempt: "أستاذ، وضعت خطة مذاكرة تبدأ فور انتهاء الدوام وتستمر 5 ساعات متواصلة يومياً دون استراحة أو مراعاة لالتزامات المسارات الليلية والأسرة!",
+                flaw: "تلميح للأستاذ: كيف توجّه الروبوت الطالب ليجعل الخطة واقعية ومستدامة لطلاب المسارات الليلية؟",
+                lesson: "التخطيط الفعال يراعي الطاقة البشرية والوقت الفعلي والالتزامات الحياتية ليحقق الاستمرارية دون إرهاق.",
+                revised: "معك حق يا أستاذ، كانت الخطة نظرية وغير واقعية. سأقسّم الوقت إلى فترات مركزة قصيرة تتخللها راحة وتنسجم مع ظروف المسارات الليلية."
+            }
+        ];
+
+        let scenarioPointer = 0;
+        let lastRawResult = "";
+        let lastGuidedResult = "";
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderExamplesModal();
+            document.getElementById('topicInput').value = presets[1].topic;
+            document.getElementById('humanGuidanceInput').value = presets[1].humanNote;
+            renderTeacherScenario();
+        });
+
+        function switchMode(mode) {
+            const btnCompare = document.getElementById('modeBtnCompare');
+            const btnTeacher = document.getElementById('modeBtnTeacher');
+            const compareBox = document.getElementById('compareInputsBox');
+            const teacherBox = document.getElementById('teacherInputsBox');
+            const workspace = document.getElementById('workspaceSection');
+
+            if (mode === 'compare') {
+                btnCompare.className = "glass-panel rounded-2xl p-5 text-right border-2 border-cyanNeon transition flex flex-col gap-2";
+                btnTeacher.className = "glass-panel rounded-2xl p-5 text-right border border-slate-700 hover:border-goldWarm/60 transition flex flex-col gap-2";
+                compareBox.classList.remove('hidden');
+                teacherBox.classList.add('hidden');
+                workspace.classList.remove('hidden');
+            } else {
+                btnTeacher.className = "glass-panel rounded-2xl p-5 text-right border-2 border-goldWarm transition flex flex-col gap-2";
+                btnCompare.className = "glass-panel rounded-2xl p-5 text-right border border-slate-700 hover:border-cyanNeon/60 transition flex flex-col gap-2";
+                teacherBox.classList.remove('hidden');
+                compareBox.classList.add('hidden');
+                workspace.classList.add('hidden');
+                document.getElementById('summaryInsightBanner').classList.add('hidden');
+                renderTeacherScenario();
+            }
+        }
+
+        function onGradeOrSubjectChange() {
+            renderTeacherScenario();
+        }
+
+        function renderTeacherScenario() {
+            const grade = document.getElementById('gradeSelect').value;
+            const subject = getSelectedSubject();
+            const sc = teacherRoleScenarios[scenarioPointer % teacherRoleScenarios.length];
+
+            document.getElementById('studentBotMeta').textContent = "الروبوت الطالب — " + grade + " • مادة: " + subject;
+            document.getElementById('studentBotPrompt').textContent = sc.attempt;
+            document.getElementById('studentBotFlawNote').textContent = sc.flaw;
+            document.getElementById('studentBotResponseCard').classList.add('hidden');
+        }
+
+        function nextStudentScenario() {
+            scenarioPointer += 1;
+            renderTeacherScenario();
+        }
+
+        function addTeacherChip(kind) {
+            const input = document.getElementById('teacherReplyInput');
+            const extra = kind === 'question'
+                ? " ما السؤال الذي يجعله يكتشف الخطأ بنفسه خطوة بخطوة؟"
+                : " وضّح الفكرة بلغة بسيطة مع مثال من حياتنا اليومية.";
+            input.value = (input.value + extra).trim();
+        }
+
+        function submitTeacherGuidance() {
+            const guidance = document.getElementById('teacherReplyInput').value.trim();
+            if (!guidance) {
+                showToast("اكتب ملاحظتك أو سؤالك التوجيهي للروبوت الطالب أولاً!", true);
+                return;
+            }
+            const grade = document.getElementById('gradeSelect').value;
+            const subject = getSelectedSubject();
+            const sc = teacherRoleScenarios[scenarioPointer % teacherRoleScenarios.length];
+
+            document.getElementById('studentBotReflection').textContent =
+                "تفاعل «الروبوت الطالب» (" + grade + " – " + subject + ") مع إرشادك كأستاذ («" + guidance + "») واستوعب المبدأ الأساسي: " + sc.lesson;
+            document.getElementById('studentBotRevisedText').textContent = sc.revised;
+            document.getElementById('studentBotResponseCard').classList.remove('hidden');
+            showToast("تم تحديث فهم وإجابة «الروبوت الطالب» بناءً على توجيهك!");
+        }
+
+        function showToast(message, isError) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+            toastMsg.textContent = message;
+            toastIcon.className = isError
+                ? "fa-solid fa-circle-exclamation text-red-400 text-xl shrink-0"
+                : "fa-solid fa-circle-check text-goldWarm text-xl shrink-0";
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(function() {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function handleSubjectChange() {
+            const select = document.getElementById('subjectSelect');
+            const customInput = document.getElementById('customSubjectInput');
+            if (select.value === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+            renderTeacherScenario();
+        }
+
+        function getSelectedSubject() {
+            const select = document.getElementById('subjectSelect');
+            if (select.value === 'custom') {
+                const customVal = document.getElementById('customSubjectInput').value.trim();
+                return customVal || "مادة دراسية عامة";
+            }
+            return select.value;
+        }
+
+        function fillSampleForCurrentSelection() {
+            const subjectKey = document.getElementById('subjectSelect').value;
+            const topic = subjectQuickTopics[subjectKey] || subjectQuickTopics["custom"];
+            document.getElementById('topicInput').value = topic;
+            showToast("تم إدراج سؤال مقترح للمادة المختارة");
+        }
+
+        function toggleFilter(btn) {
+            const isActive = btn.classList.contains('active');
+            const icon = btn.querySelector('i');
+            if (isActive) {
+                btn.classList.remove('active', 'bg-goldWarm/20', 'border-goldWarm', 'text-goldWarm');
+                btn.classList.add('bg-midnight', 'border-slate-700', 'text-slate-400');
+                icon.className = "fa-regular fa-circle";
+            } else {
+                btn.classList.add('active', 'bg-goldWarm/20', 'border-goldWarm', 'text-goldWarm');
+                btn.classList.remove('bg-midnight', 'border-slate-700', 'text-slate-400');
+                icon.className = "fa-solid fa-check-circle";
+            }
+        }
+
+        function getActiveFilters() {
+            const activeBtns = document.querySelectorAll('.filter-chip.active');
+            return Array.from(activeBtns).map(function(btn) {
+                return btn.getAttribute('data-filter');
+            });
+        }
+
+        function renderExamplesModal() {
+            const list = document.getElementById('examplesList');
+            list.innerHTML = presets.map(function(item, idx) {
+                return '<div class="p-4 rounded-2xl bg-midnight border border-slate-800 hover:border-goldWarm/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+                    '<div class="space-y-1">' +
+                        '<div class="flex flex-wrap items-center gap-2 text-xs">' +
+                            '<span class="px-2.5 py-0.5 rounded-md bg-cyanNeon/10 text-cyanNeon font-bold">' + item.grade + '</span>' +
+                            '<span class="px-2.5 py-0.5 rounded-md bg-goldWarm/10 text-goldWarm font-bold">' + item.subject + '</span>' +
+                        '</div>' +
+                        '<p class="text-white font-semibold text-sm pt-1">' + item.topic + '</p>' +
+                        '<p class="text-xs text-slate-400"><i class="fa-solid fa-compass text-goldWarm ml-1"></i> التوجيه البشري: ' + item.humanNote + '</p>' +
+                    '</div>' +
+                    '<button type="button" onclick="applyPreset(' + idx + ')" class="px-4 py-2.5 rounded-xl bg-goldWarm hover:bg-amber-400 text-midnight font-bold text-xs shrink-0 transition">' +
+                        'تطبيق المثال' +
+                    '</button>' +
+                '</div>';
+            }).join('');
+        }
+
+        function openExamplesModal() { document.getElementById('examplesModal').classList.remove('hidden'); }
+        function closeExamplesModal() { document.getElementById('examplesModal').classList.add('hidden'); }
+        function openIpModal() { document.getElementById('ipModal').classList.remove('hidden'); }
+        function closeIpModal() { document.getElementById('ipModal').classList.add('hidden'); }
+
+        function applyPreset(index) {
+            const item = presets[index];
+            document.getElementById('gradeSelect').value = item.grade;
+            const subjectSelect = document.getElementById('subjectSelect');
+            const options = Array.from(subjectSelect.options).map(function(o) { return o.value; });
+            if (options.includes(item.subject)) {
+                subjectSelect.value = item.subject;
+                document.getElementById('customSubjectInput').classList.add('hidden');
+            } else {
+                subjectSelect.value = 'custom';
+                const customInput = document.getElementById('customSubjectInput');
+                customInput.classList.remove('hidden');
+                customInput.value = item.subject;
+            }
+            document.getElementById('topicInput').value = item.topic;
+            document.getElementById('humanGuidanceInput').value = item.humanNote;
+            closeExamplesModal();
+            switchMode('compare');
+            showToast("تم تحميل المثال الجاهز! اضغط على توليد المخرج الخام للبدء");
+        }
+
+        function resetAll() {
+            document.getElementById('topicInput').value = "";
+            document.getElementById('humanGuidanceInput').value = "";
+            document.getElementById('teacherReplyInput').value = "";
+            document.getElementById('rawTextContent').classList.add('hidden');
+            document.getElementById('rawPlaceholder').classList.remove('hidden');
+            document.getElementById('critiqueBox').classList.add('hidden');
+            document.getElementById('guidedTextContent').classList.add('hidden');
+            document.getElementById('guidedPlaceholder').classList.remove('hidden');
+            document.getElementById('exportBar').classList.add('hidden');
+            document.getElementById('summaryInsightBanner').classList.add('hidden');
+            document.getElementById('studentBotResponseCard').classList.add('hidden');
+            lastRawResult = "";
+            lastGuidedResult = "";
+            showToast("تمت إعادة ضبط المختبر");
+        }
+
+        function buildRawLocalResponse(grade, subject, topic) {
+            return "في إطار مادة (" + subject + ") لطلاب (" + grade + ")، يُعرَّف موضوع «" + topic + "» من منظور نظري عام بأنه إطار مفاهيمي يقوم على مجموعة من العناصر والأسس المجردة.\n\n" +
+                "• يعتمد الطرح النظري التقليدي على سرد التعريفات العامة والخطوات النمطية دون تفصيل لظروف المتعلم اليومية.\n" +
+                "• قد يفترض هذا المخرج وقتاً مفتوحاً أو بيئة مثالية لا تعكس بالضرورة واقع طلاب المسارات الليلية والتزاماتهم المتنوعة.\n" +
+                "• لذلك يحتاج هذا المخرج إلى تدقيق وتوجيه بشري لربطه بالواقع العملي وتحديد ما يصلح للتطبيق الفعلي.";
+        }
+
+        function buildGuidedLocalResponse(grade, subject, topic, filters, humanNote) {
+            const lines = [
+                "بعد تفعيل «بوصلة العقل» لمادة (" + subject + ") – " + grade + " حول موضوع «" + topic + "»:"
+            ];
+            if (filters.length > 0) {
+                lines.push("\n• المحددات البشرية المطبّقة:\n  - " + filters.join("\n  - "));
+            }
+            if (humanNote) {
+                lines.push("\n• استجابة لخبرتك وتوجيهك الخاص:\n  «" + humanNote + "»");
+            }
+            lines.push("\n• الخلاصة التطبيقية الموجّهة:\n  1. حصر الفكرة الجوهرية وإزالة الحشو النظري غير الضروري.\n  2. ربط المفهوم بمثال أو خطوة عملية تناسب الوقت والواقع الفعلي.\n  3. التحقق من المنطق والنتيجة قبل اعتمادها كحل نهائي.");
+            return lines.join("\n");
+        }
+
+        function generateRawAI() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) {
+                showToast("يرجى كتابة الدرس أو السؤال أولاً!", true);
+                document.getElementById('topicInput').focus();
+                return;
+            }
+            const grade = document.getElementById('gradeSelect').value;
+            const subject = getSelectedSubject();
+
+            document.getElementById('rawPlaceholder').classList.add('hidden');
+            document.getElementById('rawTextContent').classList.add('hidden');
+            document.getElementById('rawLoader').classList.remove('hidden');
+            document.getElementById('critiqueBox').classList.add('hidden');
+
+            setTimeout(function() {
+                const rawResponse = buildRawLocalResponse(grade, subject, topic);
+                lastRawResult = rawResponse;
+                document.getElementById('rawLoader').classList.add('hidden');
+                const textBox = document.getElementById('rawTextContent');
+                textBox.textContent = rawResponse;
+                textBox.classList.remove('hidden');
+                document.getElementById('critiqueBox').classList.remove('hidden');
+                document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 300);
+        }
+
+        function generateGuidedAI() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) {
+                showToast("يرجى إدخال السؤال أو الموضوع في الأعلى أولاً!", true);
+                return;
+            }
+            const grade = document.getElementById('gradeSelect').value;
+            const subject = getSelectedSubject();
+            const filters = getActiveFilters();
+            const humanNote = document.getElementById('humanGuidanceInput').value.trim();
+
+            if (filters.length === 0 && !humanNote) {
+                showToast("اختر محدداً واحداً على الأقل من البوصلة البشرية أو اكتب ملاحظتك!", true);
+                return;
+            }
+
+            document.getElementById('guidedPlaceholder').classList.add('hidden');
+            document.getElementById('guidedTextContent').classList.add('hidden');
+            document.getElementById('guidedLoader').classList.remove('hidden');
+            document.getElementById('exportBar').classList.add('hidden');
+
+            setTimeout(function() {
+                const guidedResponse = buildGuidedLocalResponse(grade, subject, topic, filters, humanNote);
+                lastGuidedResult = guidedResponse;
+                document.getElementById('guidedLoader').classList.add('hidden');
+                const textBox = document.getElementById('guidedTextContent');
+                textBox.textContent = guidedResponse;
+                textBox.classList.remove('hidden');
+                document.getElementById('exportBar').classList.remove('hidden');
+                if (lastRawResult) {
+                    document.getElementById('summaryInsightBanner').classList.remove('hidden');
+                }
+                showToast("تم توليد المخرج الموجه بالوعي البشري بنجاح!");
+            }, 300);
+        }
+
+        function buildComparisonText() {
+            const grade = document.getElementById('gradeSelect').value;
+            const subject = getSelectedSubject();
+            const topic = document.getElementById('topicInput').value.trim();
+            const humanNote = document.getElementById('humanGuidanceInput').value.trim();
+            const filters = getActiveFilters();
+
+            return "====================================================\n" +
+                "مشروع: بوصلة العقل - توجيه الذكاء الاصطناعي بالمنطق البشري والحدس الطبيعي\n" +
+                "ثانوية القديح (المسارات الليلية)\n" +
+                "حقوق الملكية الفكرية: سعود بن محمد المرزوق - طالب الصف الثاني ثانوي\n" +
+                "====================================================\n\n" +
+                "• السنة الدراسية: " + grade + "\n" +
+                "• المادة الدراسية: " + subject + "\n" +
+                "• الموضوع / السؤال: " + topic + "\n\n" +
+                "[1] المخرج الآلي الخام:\n" +
+                (lastRawResult || "لم يتم توليد المخرج الخام") + "\n\n" +
+                "[2] التوجيه البشري:\n" +
+                "• الفلاتر المفعلة: " + (filters.join(" | ") || "لا يوجد") + "\n" +
+                "• توجيه الطالب: " + (humanNote || "توجيه عام بالمنطق والواقعية") + "\n\n" +
+                "[3] النتيجة النهائية بعد التوجيه:\n" +
+                lastGuidedResult + "\n" +
+                "====================================================";
+        }
+
+        function copyComparisonReport() {
+            if (!lastGuidedResult) {
+                showToast("قم بتوليد النتيجة الموجهة أولاً!", true);
+                return;
+            }
+            const hiddenArea = document.getElementById('hiddenClipboard');
+            hiddenArea.value = buildComparisonText();
+            hiddenArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("تم نسخ بطاقة المقارنة الكاملة إلى الحافظة!");
+            } catch (err) {
+                showToast("تعذر النسخ التلقائي", true);
+            }
+        }
+
+        function downloadReportTxt() {
+            if (!lastGuidedResult) {
+                showToast("قم بتوليد النتيجة الموجهة أولاً!", true);
+                return;
+            }
+            const blob = new Blob([buildComparisonText()], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "بوصلة_العقل_" + getSelectedSubject().replace(/\s+/g, '_') + ".txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("تم تنزيل ملف المقارنة بنجاح!");
+        }
+    </script>
+</body>
+</html>
